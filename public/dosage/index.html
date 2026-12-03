@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Gummy Dosing Calculator</title>
-<link rel="canonical" href="https://aricohen.ca/dose/">
-<meta name="description" content="Free dosing calculator for gummy makers. Enter each active's potency from the COA and the target dose, and get the grams to add per batch.">
+<title>Gummy Dosage Calculator</title>
+<link rel="canonical" href="https://aricohen.ca/dosage/">
+<meta name="description" content="Free dosage calculator for gummy makers. Enter each active's potency from the COA and the target dose, and get the grams to add per batch.">
 <style>
 :root {
   --bg: #1c1c1e;
@@ -152,7 +152,7 @@ footer a { color: var(--text2); }
 <body>
 <div class="wrap">
   <a class="site" href="https://aricohen.ca/">aricohen.ca</a>
-  <h1>Gummy Dosing Calculator</h1>
+  <h1>Gummy Dosage Calculator</h1>
   <p class="lead">Enter each active's potency from the COA and the dose you want, and get the grams to add per batch.</p>
 
   <section>
@@ -318,7 +318,7 @@ function renderResults() {
 function resultsText() {
   var r = compute(state);
   if (r.status === 'empty') return '';
-  var lines = ['Gummy dosing, aricohen.ca/dose', '',
+  var lines = ['Gummy dosage, aricohen.ca/dosage', '',
     'Pieces: ' + fmt(r.pieces, 1) + ' at ' + grams(r.pieceWt) + ', ' + r.perServing + ' per serving',
     'Finished batch weight: ' + grams(r.batchWt), ''];
   r.rows.forEach(function (x, i) {
