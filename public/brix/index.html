@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brix Calculator</title>
+<meta name="color-scheme" content="dark light">
+<title>Free Brix Calculator for Gummy and Candy Makers | Ari Cohen</title>
 <link rel="canonical" href="https://aricohen.ca/brix/">
 <meta name="description" content="Free Brix calculator for gummy and candy makers. Enter your recipe, set the Brix you want at deposit, and get the batch weight to cook down to.">
 <style>
@@ -19,6 +20,23 @@
   --good: #6fcf97;
   --warn: #f2b84b;
   --bad: #f07178;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f4f6;
+    --panel: #ffffff;
+    --field: #ffffff;
+    --border: #d6d6dc;
+    --border2: #bdbdc5;
+    --text: #1c1c1e;
+    --text2: #55555c;
+    --text3: #77777f;
+    --good: #1f8a4c;
+    --warn: #9a6200;
+    --bad: #c0392b;
+    color-scheme: light;
+  }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
