@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gummy Dosing Calculator</title>
+<link rel="canonical" href="https://aricohen.ca/dose/">
+<meta name="description" content="Free dosing calculator for gummy makers. Enter each active's potency from the COA and the target dose, and get the grams to add per batch.">
+<style>
+:root {
+  --bg: #1c1c1e;
+  --panel: #242427;
+  --field: #2c2c30;
+  --border: #35353a;
+  --border2: #46464c;
+  --text: #ececee;
+  --text2: #a9a9b0;
+  --text3: #7c7c85;
+  --good: #6fcf97;
+  --warn: #f2b84b;
+  --bad: #f07178;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+.lead { color: var(--text2); margin: 0 0 24px; }
+h2 { font-size: 0.95rem; font-weight: 600; margin: 0 0 12px; }
+h3 { font-size: 0.95rem; font-weight: 600; margin: 0; }
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+input, select, button { font: inherit; color: inherit; }
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 8px;
+  min-width: 0;
+}
+input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--text2); outline-offset: 1px; }
+
+.inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.inline:last-child { margin-bottom: 0; }
+.inline label { font-size: 0.95rem; }
+.inline .unit { display: flex; align-items: center; gap: 8px; color: var(--text2); flex-shrink: 0; }
+.inline input { width: 110px; }
+.inline select { width: auto; }
+.seg { display: flex; gap: 6px; margin-bottom: 12px; }
+.seg button {
+  flex: 1; background: var(--field); border: 1px solid var(--border); border-radius: 6px;
+  padding: 8px 10px; cursor: pointer; color: var(--text2);
+}
+.seg button[aria-pressed="true"] { border-color: var(--text2); color: var(--text); font-weight: 600; }
+
+.active { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.active-top { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+.active-top input { flex: 1; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.fields label { display: block; color: var(--text3); font-size: 0.75rem; margin-bottom: 3px; }
+.pair { display: flex; gap: 6px; }
+.pair select { width: 64px; flex-shrink: 0; }
+.del {
+  background: none; border: none; color: var(--text3);
+  font-size: 1.2rem; line-height: 1; padding: 6px 2px; cursor: pointer;
+}
+.del:hover { color: var(--bad); }
+
+.btn {
+  background: var(--field); border: 1px solid var(--border2); border-radius: 6px;
+  padding: 8px 14px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { border-color: var(--text3); }
+.link { background: none; border: none; color: var(--text3); padding: 0; cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
+.bar { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+
+.res { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.res:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+.big-label { color: var(--text2); font-size: 0.85rem; margin-top: 8px; }
+.big { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.big small { font-size: 1rem; font-weight: 500; color: var(--text2); letter-spacing: 0; margin-left: 4px; }
+.msg { margin-top: 8px; font-size: 0.9rem; }
+.msg.warn { color: var(--warn); }
+.msg.bad { color: var(--bad); }
+dl { margin: 10px 0 0; }
+dl div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 0.9rem; gap: 12px; }
+dt { color: var(--text2); }
+dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.hint { color: var(--text3); font-size: 0.8rem; margin: 10px 0 0; }
+.copied { color: var(--good); font-size: 0.85rem; margin-left: 10px; }
+@media (max-width: 480px) {
+  section { padding: 14px 12px; }
+  .inline input { width: 96px; }
+}
+footer { color: var(--text3); font-size: 0.8rem; text-align: center; margin-top: 24px; }
+footer a { color: var(--text2); }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+  <h1>Gummy Dosing Calculator</h1>
+  <p class="lead">Enter each active's potency from the COA and the dose you want, and get the grams to add per batch.</p>
+
+  <section>
+    <h2>Batch</h2>
+    <div class="seg" role="group" aria-label="Batch size by">
+      <button type="button" id="byCount">By piece count</button>
+      <button type="button" id="byWeight">By batch weight</button>
+    </div>
+    <div class="inline" id="countRow">
+      <label for="pieces">Pieces per batch</label>
+      <span class="unit"><input type="number" id="pieces" inputmode="numeric" min="0" step="1"> pcs</span>
+    </div>
+    <div class="inline" id="weightRow">
+      <label for="batchWt">Finished batch weight</label>
+      <span class="unit"><input type="number" id="batchWt" inputmode="decimal" min="0" step="any"> g</span>
+    </div>
+    <div class="inline">
+      <label for="pieceWt">Piece weight</label>
+      <span class="unit"><input type="number" id="pieceWt" inputmode="decimal" min="0" step="any"> g</span>
+    </div>
+    <div class="inline">
+      <label for="perServing">Pieces per serving</label>
+      <span class="unit"><input type="number" id="perServing" inputmode="numeric" min="1" step="1"> pcs</span>
+    </div>
+    <p class="hint">Finished batch weight is the weight you deposit, after cooking.</p>
+  </section>
+
+  <section>
+    <h2>Actives</h2>
+    <div id="actives"></div>
+    <div class="bar">
+      <button class="btn" id="addBtn" type="button">Add another active</button>
+      <button class="link" id="resetBtn" type="button">Reset to example</button>
+    </div>
+    <p class="hint">Potency is the % of the active in the raw ingredient, from the COA. Overage is extra added to cover process loss or shelf-life decline.</p>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <div id="results"></div>
+    <div class="bar" style="margin-top:14px">
+      <span><button class="btn" id="copyBtn" type="button">Copy results</button><span id="copied" class="copied" hidden>Copied</span></span>
+    </div>
+    <p class="hint">Math only. Check every number against your COA and a test batch.</p>
+  </section>
+
+  <footer>By <a href="https://aricohen.ca">Ari Cohen</a> &nbsp;·&nbsp; <a href="https://aricohen.ca/brix/">Brix Calculator</a></footer>
+</div>
+
+<script>
+var EXAMPLE = {
+  mode: 'count',
+  pieces: 200,
+  batchWt: 800,
+  pieceWt: 4,
+  perServing: 1,
+  actives: [
+    { name: 'THC distillate', potency: 90, dose: 10, unit: 'mg', overage: 5 },
+    { name: 'CBD isolate', potency: 99, dose: 10, unit: 'mg', overage: 0 }
+  ]
+};
+var KEY = 'dosecalc.v1';
+var state = load();
+
+function load() {
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.actives)) return s;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(EXAMPLE));
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function n(v) { var x = parseFloat(v); return isFinite(x) ? x : 0; }
+
+// Pure maths. Weights in grams. Doses entered per serving in mg or g.
+function compute(s) {
+  var pieceWt = n(s.pieceWt);
+  var perServing = Math.max(1, Math.round(n(s.perServing)) || 1);
+  var pieces = s.mode === 'weight' ? (pieceWt > 0 ? n(s.batchWt) / pieceWt : 0) : n(s.pieces);
+  var batchWt = s.mode === 'weight' ? n(s.batchWt) : pieces * pieceWt;
+  var r = { pieces: pieces, batchWt: batchWt, pieceWt: pieceWt, perServing: perServing, rows: [], totalRaw: 0, status: 'ok' };
+  if (!(pieces > 0) || !(pieceWt > 0)) { r.status = 'empty'; return r; }
+  s.actives.forEach(function (a) {
+    var potency = n(a.potency), dose = n(a.dose), over = Math.max(0, n(a.overage));
+    var row = { name: a.name || 'Active', unit: a.unit, ok: potency > 0 && potency <= 100 && dose > 0 };
+    if (row.ok) {
+      var doseG = a.unit === 'g' ? dose : dose / 1000;
+      row.perPiece = dose / perServing;
+      row.pureBatch = doseG / perServing * pieces;
+      row.rawBatch = row.pureBatch / (potency / 100) * (1 + over / 100);
+      row.rawPiece = row.rawBatch / pieces;
+      row.pct = 100 * row.rawPiece / pieceWt;
+      r.totalRaw += row.rawBatch;
+    }
+    r.rows.push(row);
+  });
+  r.totalPct = batchWt > 0 ? 100 * r.totalRaw / batchWt : 0;
+  if (r.totalPct >= 100) r.status = 'over';
+  return r;
+}
+
+function fmt(x, d) { return x.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d }); }
+function grams(x) { return x >= 100 ? fmt(x, 1) + ' g' : x >= 1 ? fmt(x, 2) + ' g' : fmt(x, 4) + ' g'; }
+function dose(x, unit) { return fmt(x, unit === 'g' ? 3 : 2) + ' ' + unit; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function renderActives() {
+  var el = document.getElementById('actives');
+  el.innerHTML = state.actives.map(function (a, i) {
+    return '<div class="active" data-i="' + i + '">' +
+      '<div class="active-top">' +
+        '<input type="text" data-f="name" value="' + esc(a.name) + '" placeholder="Active name" aria-label="Active name">' +
+        (state.actives.length > 1 ? '<button class="del" type="button" data-f="del" aria-label="Remove ' + esc(a.name) + '">&times;</button>' : '') +
+      '</div>' +
+      '<div class="fields">' +
+        '<div><label>Potency (%)</label><input type="number" data-f="potency" inputmode="decimal" min="0" max="100" step="any" value="' + esc(a.potency) + '"></div>' +
+        '<div><label>Overage (%)</label><input type="number" data-f="overage" inputmode="decimal" min="0" step="any" value="' + esc(a.overage) + '"></div>' +
+        '<div style="grid-column:1 / -1"><label>Dose per serving</label><div class="pair">' +
+          '<input type="number" data-f="dose" inputmode="decimal" min="0" step="any" value="' + esc(a.dose) + '" aria-label="Dose per serving">' +
+          '<select data-f="unit" aria-label="Unit"><option value="mg"' + (a.unit === 'mg' ? ' selected' : '') + '>mg</option><option value="g"' + (a.unit === 'g' ? ' selected' : '') + '>g</option></select>' +
+        '</div></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderBatch() {
+  var byW = state.mode === 'weight';
+  document.getElementById('byCount').setAttribute('aria-pressed', String(!byW));
+  document.getElementById('byWeight').setAttribute('aria-pressed', String(byW));
+  document.getElementById('countRow').hidden = byW;
+  document.getElementById('weightRow').hidden = !byW;
+  ['pieces', 'batchWt', 'pieceWt', 'perServing'].forEach(function (k) { document.getElementById(k).value = state[k]; });
+}
+
+function renderResults() {
+  var r = compute(state), out = '';
+  if (r.status === 'empty') {
+    out = '<p class="msg">Enter the batch size and piece weight to get a result.</p>';
+  } else {
+    r.rows.forEach(function (x) {
+      out += '<div class="res"><h3>' + esc(x.name) + '</h3>';
+      if (!x.ok) { out += '<p class="msg">Enter a potency between 0 and 100 and a dose.</p></div>'; return; }
+      out += '<div class="big-label">Add per batch</div><div class="big">' + grams(x.rawBatch).replace(' g', '<small>g</small>') + '</div>' +
+        '<dl>' +
+        '<div><dt>Dose per piece</dt><dd>' + dose(x.perPiece, x.unit) + '</dd></div>' +
+        '<div><dt>Raw ingredient per piece</dt><dd>' + grams(x.rawPiece) + '</dd></div>' +
+        '<div><dt>Pure active per batch</dt><dd>' + grams(x.pureBatch) + '</dd></div>' +
+        '<div><dt>Share of piece and batch weight</dt><dd>' + fmt(x.pct, 2) + '%</dd></div>' +
+        '</dl></div>';
+    });
+    out += '<div class="res"><dl>' +
+      '<div><dt>Pieces</dt><dd>' + fmt(r.pieces, 1) + '</dd></div>' +
+      '<div><dt>Finished batch weight</dt><dd>' + grams(r.batchWt) + '</dd></div>' +
+      '<div><dt>All actives per batch</dt><dd>' + grams(r.totalRaw) + '</dd></div>' +
+      '<div><dt>All actives, share of weight</dt><dd>' + fmt(r.totalPct, 2) + '%</dd></div>' +
+      '</dl>';
+    if (r.status === 'over') out += '<p class="msg bad">The actives weigh as much as the whole batch or more. Check the doses, the piece weight, and the batch size.</p>';
+    out += '</div>';
+  }
+  document.getElementById('results').innerHTML = out;
+}
+
+function resultsText() {
+  var r = compute(state);
+  if (r.status === 'empty') return '';
+  var lines = ['Gummy dosing, aricohen.ca/dose', '',
+    'Pieces: ' + fmt(r.pieces, 1) + ' at ' + grams(r.pieceWt) + ', ' + r.perServing + ' per serving',
+    'Finished batch weight: ' + grams(r.batchWt), ''];
+  r.rows.forEach(function (x, i) {
+    var a = state.actives[i];
+    if (!x.ok) return;
+    lines.push(x.name + ' (' + n(a.potency) + '% potency, ' + n(a.overage) + '% overage)');
+    lines.push('  Dose: ' + dose(n(a.dose), a.unit) + ' per serving, ' + dose(x.perPiece, x.unit) + ' per piece');
+    lines.push('  Add per batch: ' + grams(x.rawBatch));
+    lines.push('  Per piece: ' + grams(x.rawPiece) + ' (' + fmt(x.pct, 2) + '% of weight)');
+    lines.push('');
+  });
+  lines.push('All actives: ' + grams(r.totalRaw) + ' per batch (' + fmt(r.totalPct, 2) + '% of weight)');
+  return lines.join('\n');
+}
+
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+  return new Promise(function (ok, fail) {
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy') ? ok() : fail(); } catch (e) { fail(e); }
+    document.body.removeChild(ta);
+  });
+}
+
+function init() {
+  renderBatch(); renderActives(); renderResults();
+  document.getElementById('byCount').addEventListener('click', function () { state.mode = 'count'; save(); renderBatch(); renderResults(); });
+  document.getElementById('byWeight').addEventListener('click', function () { state.mode = 'weight'; save(); renderBatch(); renderResults(); });
+  ['pieces', 'batchWt', 'pieceWt', 'perServing'].forEach(function (k) {
+    document.getElementById(k).addEventListener('input', function (e) { state[k] = e.target.value; save(); renderResults(); });
+  });
+  var act = document.getElementById('actives');
+  act.addEventListener('input', function (e) {
+    var f = e.target.getAttribute('data-f'); if (!f) return;
+    state.actives[+e.target.closest('.active').getAttribute('data-i')][f] = e.target.value;
+    save(); renderResults();
+  });
+  act.addEventListener('change', function (e) {
+    if (e.target.getAttribute('data-f') !== 'unit') return;
+    state.actives[+e.target.closest('.active').getAttribute('data-i')].unit = e.target.value;
+    save(); renderResults();
+  });
+  act.addEventListener('click', function (e) {
+    if (e.target.getAttribute('data-f') !== 'del') return;
+    state.actives.splice(+e.target.closest('.active').getAttribute('data-i'), 1);
+    save(); renderActives(); renderResults();
+  });
+  document.getElementById('addBtn').addEventListener('click', function () {
+    state.actives.push({ name: '', potency: '', dose: '', unit: 'mg', overage: 0 });
+    save(); renderActives(); renderResults();
+    act.querySelector('.active:last-child input').focus();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(EXAMPLE));
+    save(); renderBatch(); renderActives(); renderResults();
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var t = resultsText(); if (!t) return;
+    copyText(t).then(function () {
+      var c = document.getElementById('copied'); c.hidden = false;
+      setTimeout(function () { c.hidden = true; }, 1800);
+    }, function () {});
+  });
+}
+if (typeof document !== 'undefined') init();
+if (typeof module !== 'undefined') module.exports = { compute: compute, EXAMPLE: EXAMPLE };
+</script>
+</body>
+</html>
