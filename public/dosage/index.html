@@ -389,5 +389,12 @@ function init() {
 if (typeof document !== 'undefined') init();
 if (typeof module !== 'undefined') module.exports = { compute: compute, EXAMPLE: EXAMPLE };
 </script>
+<script>
+(function () {
+  if (!/(^|\.)aricohen\.ca$/.test(location.hostname)) return;
+  try { if (localStorage.getItem('ac-nocount') === '1') return; } catch (e) {}
+  try { fetch('/api/hit?p=dosage', { method: 'POST', keepalive: true }).catch(function () {}); } catch (e) {}
+})();
+</script>
 </body>
 </html>

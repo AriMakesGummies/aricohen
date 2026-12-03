@@ -73,5 +73,12 @@ article p { margin: 0 0 1.1em; }
 <footer class="foot">
   <div class="inner"><a href="/">Ari Cohen</a>, gummy consultant, Toronto</div>
 </footer>
+<script>
+(function () {
+  if (!/(^|\.)aricohen\.ca$/.test(location.hostname)) return;
+  try { if (localStorage.getItem('ac-nocount') === '1') return; } catch (e) {}
+  try { fetch('/api/hit?p=notes', { method: 'POST', keepalive: true }).catch(function () {}); } catch (e) {}
+})();
+</script>
 </body>
 </html>
