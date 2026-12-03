@@ -110,6 +110,15 @@ dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
   .inline input { width: 96px; }
 }
 footer { color: var(--text3); font-size: 0.8rem; text-align: center; margin-top: 24px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 12pt; }
+  .wrap { max-width: none; padding: 0; }
+  section { background: #fff; border-color: #999; break-inside: avoid; }
+  .active { border-color: #bbb; }
+  input[type="text"], input[type="number"], select { background: #fff !important; border-color: #bbb; color: #000 !important; }
+  .lead, dt, .big-label, .big small, .fields label, .inline .unit { color: #333; }
+  .btn, .link, .seg, .del, .hint, .copied, footer { display: none !important; }
+}
 footer a { color: var(--text2); }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -161,7 +170,7 @@ footer a { color: var(--text2); }
     <h2>Results</h2>
     <div id="results"></div>
     <div class="bar" style="margin-top:14px">
-      <span><button class="btn" id="copyBtn" type="button">Copy results</button><span id="copied" class="copied" hidden>Copied</span></span>
+      <span><button class="btn" id="copyBtn" type="button">Copy results</button> <button class="btn" id="printBtn" type="button">Print</button><span id="copied" class="copied" hidden>Copied</span></span>
     </div>
     <p class="hint">Math only. Check every number against your COA and a test batch.</p>
   </section>
@@ -345,6 +354,7 @@ function init() {
     state = JSON.parse(JSON.stringify(EXAMPLE));
     save(); renderBatch(); renderActives(); renderResults();
   });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
   document.getElementById('copyBtn').addEventListener('click', function () {
     var t = resultsText(); if (!t) return;
     copyText(t).then(function () {
