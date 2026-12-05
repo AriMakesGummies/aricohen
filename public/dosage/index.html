@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Gummy Dosage Calculator</title>
+<title>Free Gummy Dosage Calculator | Ari Cohen</title>
 <link rel="canonical" href="https://aricohen.ca/dosage/">
 <meta name="description" content="Free dosage calculator for gummy makers. Enter your target dose and each active ingredient's potency to calculate grams to add per batch.">
 <style>
@@ -140,6 +140,11 @@ footer { color: var(--text3); font-size: 0.8rem; text-align: center; margin-top:
 footer a { color: var(--text2); }
 .site { display: inline-block; font: 700 1.125rem/1 "Barlow Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); text-decoration: none; margin-bottom: 22px; }
 .site:hover { color: var(--text2); }
+.about p { margin: 0 0 12px; color: var(--text2); }
+.about p:last-child { margin-bottom: 0; }
+.about h2 { margin-top: 18px; }
+.about h2:first-child { margin-top: 0; }
+@media print { .about { display: none !important; } }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -197,6 +202,16 @@ footer a { color: var(--text2); }
       <span><button class="btn" id="copyBtn" type="button">Copy results</button> <button class="btn" id="printBtn" type="button">Print</button><span id="copied" class="copied" hidden>Copied</span></span>
     </div>
     <p class="hint">Math only. Check every number against your COA and a test batch.</p>
+  </section>
+
+  <section class="about">
+    <h2>How it works</h2>
+    <p>Enter your piece weight, batch size, and pieces per serving. Then enter each active ingredient's potency from the COA and your target dose per serving. The calculator gives you the grams of each ingredient to add to the batch, and how much of each piece the actives take up.</p>
+    <h2>Example</h2>
+    <p>200 gummies at 4 g each, 10 mg THC per gummy, using distillate at 90% THC. You add 2.22 g of distillate to the batch.</p>
+    <p>For a supplement gummy: a 4-gummy serving with 5 g of creatine at 99.5% purity, across 1,000 gummies, takes 1,256 g of creatine.</p>
+    <h2>Who it's for</h2>
+    <p>Cannabis and supplement gummy makers working out batch amounts, from test batches to production.</p>
   </section>
 
   <footer>By <a href="https://aricohen.ca">Ari Cohen</a> &nbsp;·&nbsp; <a href="https://aricohen.ca/brix/">Brix Calculator</a></footer>
